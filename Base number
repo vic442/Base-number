@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "@openzeppelin/contracts/access/Ownable.sol";
+
+/**
+ * @title TheFirstNumber
+ * @dev A registry that assigns sequential numbers to addresses on Base.
+ */
+contract BaseNumber is Ownable {
+    uint256 public currentNumber;
+    
+    // Mapping to store who owns which number
+    mapping(uint256 => address) public numberToOwner;
+    mapping(address => uint256) public ownerToNumber;
+
+    event NumberClaimed(address indexed user, uint256 number);
+
+    constructor() Ownable(msg.sender) {
+        currentNumber = 0;
+    }
+
+    /**
+     * @notice Claim the next available number on the Base network.
+     */
+    function claimNextNumber() external {
+        require(ownerToNumber[msg.sender] == 0, "You already have a number!");
+        
+        currentNumber++;
+        uint256 assignedNumber = currentNumber;
+        
+        numberToOwner[assignedNumber] = msg.sender;
+        ownerToNumber[msg.sender] = assignedNumber;
+
+        emit NumberClaimed(msg.sender, assignedNumber);
+    }
+
+    /**
+     * @dev Check who owns 'The First Number' (Number 1).
+     */
+    function getFirstNumberOwner() public view returns (address) {
+        return numberToOwner[1];
+    }
+}
